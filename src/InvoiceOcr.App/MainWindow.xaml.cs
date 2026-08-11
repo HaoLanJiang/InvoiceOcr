@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly OcrService _ocrService = new();
     private readonly ExcelExportService _excelExportService = new();
     private CancellationTokenSource? _recognitionCancellation;
+    private bool _isBusy;
 
     public ObservableCollection<InvoiceRecord> Records { get; } = [];
 
@@ -53,9 +54,7 @@ public partial class MainWindow : Window
             MessageBox.Show($"部分目录无法访问：{ex.Message}", "读取提示", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         ImageCountTextBlock.Text = $"{Records.Count} 张";
-        RecognizeAllButton.IsEnabled = Records.Count > 0;
-        RecognizeSelectedButton.IsEnabled = false;
-        ExportButton.IsEnabled = false;
+        RefreshCommandState();
         StatusTextBlock.Text = Records.Count == 0 ? "未找到支持的图片" : $"已载入 {Records.Count} 张图片";
         InvoiceGrid.SelectedIndex = Records.Count > 0 ? 0 : -1;
     }
@@ -68,12 +67,12 @@ public partial class MainWindow : Window
             PreviewPlaceholder.Visibility = Visibility.Visible;
             DetailsPanel.DataContext = null;
             DetailsPanel.IsEnabled = false;
-            RecognizeSelectedButton.IsEnabled = false;
+            RefreshCommandState();
             return;
         }
         DetailsPanel.DataContext = record;
         DetailsPanel.IsEnabled = true;
-        RecognizeSelectedButton.IsEnabled = _recognitionCancellation is null;
+        RefreshCommandState();
         ShowPreview(record.FilePath);
     }
 
@@ -119,27 +118,27 @@ public partial class MainWindow : Window
             {
                 _recognitionCancellation.Token.ThrowIfCancellationRequested();
                 var record = records[index];
-                record.Status = "识别中";
+                record.Status = InvoiceRecognitionStatus.Recognizing;
                 StatusTextBlock.Text = $"正在识别 {index + 1}/{records.Count}：{record.FileName}";
                 try
                 {
                     var result = await Task.Run(() => _ocrService.Recognize(record.FilePath, _recognitionCancellation.Token), _recognitionCancellation.Token);
                     record.Apply(result);
-                    record.Status = "已完成";
+                    record.Status = InvoiceRecognitionStatus.Completed;
                 }
                 catch (OperationCanceledException)
                 {
-                    record.Status = "已取消";
+                    record.Status = InvoiceRecognitionStatus.Cancelled;
                     throw;
                 }
                 catch (Exception ex)
                 {
-                    record.Status = "失败";
+                    record.Status = InvoiceRecognitionStatus.Failed;
                     record.ErrorMessage = ex.Message;
                 }
                 ProgressBar.Value = index + 1;
             }
-            var successCount = records.Count(item => item.Status == "已完成");
+            var successCount = records.Count(item => item.Status == InvoiceRecognitionStatus.Completed);
             StatusTextBlock.Text = $"识别完成：成功 {successCount} 张，失败 {records.Count - successCount} 张";
         }
         catch (OperationCanceledException)
@@ -151,25 +150,30 @@ public partial class MainWindow : Window
             _recognitionCancellation.Dispose();
             _recognitionCancellation = null;
             SetBusy(false);
-            ExportButton.IsEnabled = Records.Any(item => item.Status == "已完成");
         }
     }
 
     private void SetBusy(bool busy)
     {
-        BrowseButton.IsEnabled = !busy;
-        RecognizeAllButton.IsEnabled = !busy && Records.Count > 0;
-        RecognizeSelectedButton.IsEnabled = !busy && InvoiceGrid.SelectedItem is not null;
-        ExportButton.IsEnabled = !busy && Records.Any(item => item.Status == "已完成");
+        _isBusy = busy;
         CancelButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         ProgressBar.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        RefreshCommandState();
+    }
+
+    private void RefreshCommandState()
+    {
+        BrowseButton.IsEnabled = !_isBusy;
+        RecognizeAllButton.IsEnabled = !_isBusy && Records.Count > 0;
+        RecognizeSelectedButton.IsEnabled = !_isBusy && InvoiceGrid.SelectedItem is not null;
+        ExportButton.IsEnabled = !_isBusy && Records.Any(item => item.Status == InvoiceRecognitionStatus.Completed);
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => _recognitionCancellation?.Cancel();
 
     private void ExportButton_Click(object sender, RoutedEventArgs e)
     {
-        var completed = Records.Where(item => item.Status == "已完成").ToList();
+        var completed = Records.Where(item => item.Status == InvoiceRecognitionStatus.Completed).ToList();
         if (completed.Count == 0)
         {
             MessageBox.Show("请先完成至少一张图片的识别。", "导出提示", MessageBoxButton.OK, MessageBoxImage.Information);

@@ -60,7 +60,7 @@
                               HeadersVisibility="Column" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="文件名" Binding="{Binding FileName}" Width="*" />
-                            <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="74" />
+                            <DataGridTextColumn Header="状态" Binding="{Binding StatusText}" Width="74" />
                             <DataGridTextColumn Header="置信度" Binding="{Binding ConfidenceText}" Width="68" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -98,7 +98,7 @@
                             <Label Grid.Row="7" Content="未税金额"/><TextBox Grid.Row="7" Grid.Column="1" Text="{Binding AmountWithoutTax, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Grid.Row="8" Content="税额"/><TextBox Grid.Row="8" Grid.Column="1" Text="{Binding TaxAmount, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Grid.Row="9" Content="价税合计"/><TextBox Grid.Row="9" Grid.Column="1" Text="{Binding TotalAmount, UpdateSourceTrigger=PropertyChanged}"/>
-                            <Label Grid.Row="10" Content="识别状态"/><TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center"/>
+                            <Label Grid.Row="10" Content="识别状态"/><TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center"/>
                             <Label Grid.Row="11" Content="原始文字"/>
                             <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding RawText, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" />

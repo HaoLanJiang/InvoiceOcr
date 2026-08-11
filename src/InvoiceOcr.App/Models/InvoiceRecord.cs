@@ -6,7 +6,7 @@ namespace InvoiceOcr.App.Models;
 
 public sealed class InvoiceRecord(string filePath) : INotifyPropertyChanged
 {
-    private string _status = "待识别";
+    private InvoiceRecognitionStatus _status = InvoiceRecognitionStatus.Pending;
     private float _confidence;
     private string _invoiceCode = string.Empty;
     private string _invoiceNumber = string.Empty;
@@ -23,7 +23,23 @@ public sealed class InvoiceRecord(string filePath) : INotifyPropertyChanged
     public string FilePath { get; } = filePath;
     public string FileName { get; } = Path.GetFileName(filePath);
     public string ErrorMessage { get; set; } = string.Empty;
-    public string Status { get => _status; set => SetField(ref _status, value); }
+    public InvoiceRecognitionStatus Status
+    {
+        get => _status;
+        set
+        {
+            if (SetField(ref _status, value)) OnPropertyChanged(nameof(StatusText));
+        }
+    }
+    public string StatusText => Status switch
+    {
+        InvoiceRecognitionStatus.Pending => "待识别",
+        InvoiceRecognitionStatus.Recognizing => "识别中",
+        InvoiceRecognitionStatus.Completed => "已完成",
+        InvoiceRecognitionStatus.Failed => "失败",
+        InvoiceRecognitionStatus.Cancelled => "已取消",
+        _ => "未知"
+    };
     public float Confidence
     {
         get => _confidence;
@@ -72,4 +88,13 @@ public sealed class InvoiceRecord(string filePath) : INotifyPropertyChanged
     }
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+}
+
+public enum InvoiceRecognitionStatus
+{
+    Pending,
+    Recognizing,
+    Completed,
+    Failed,
+    Cancelled
 }
