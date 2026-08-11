@@ -1,0 +1,39 @@
+# 离线发票识别助手
+
+基于 .NET 9 WPF 的本地桌面工具：选择文件夹后批量读取发票图片，使用 Tesseract OCR 提取文字与常用发票字段，人工校对后导出 Excel。
+
+## 功能
+
+- 选择文件夹并可递归扫描子文件夹
+- 支持 JPG、JPEG、PNG、BMP、TIF、TIFF
+- 图片预览、单张识别、批量识别与任务取消
+- 提取发票代码、号码、日期、购销双方、税号和金额
+- 识别结果与原始文字均可校对
+- 导出带筛选、冻结表头和格式的 `.xlsx` 文件
+- OCR 和 Excel 导出全程离线，不调用网络 API
+
+## 开源组件
+
+- [.NET / WPF](https://github.com/dotnet/wpf)（MIT）
+- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)（Apache-2.0）
+- [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)（Apache-2.0）
+- [ClosedXML](https://github.com/ClosedXML/ClosedXML)（MIT）
+
+语言模型位于 `src/InvoiceOcr.App/tessdata`，构建和发布时自动复制到输出目录，正式运行无需联网。
+
+## 开发命令
+
+```powershell
+dotnet restore InvoiceOcr.slnx
+dotnet build InvoiceOcr.slnx -c Release
+dotnet test InvoiceOcr.slnx -c Release
+dotnet run --project src/InvoiceOcr.App/InvoiceOcr.App.csproj
+```
+
+## 发布
+
+```powershell
+dotnet publish src/InvoiceOcr.App/InvoiceOcr.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish/win-x64
+```
+
+> OCR 准确率受图片分辨率、倾斜、压缩、印章遮挡和发票版式影响，导出数据请人工复核。
