@@ -22,4 +22,10 @@
     <ProjectReference Include="..\..\src\InvoiceOcr.App\InvoiceOcr.App.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Assets\sample-invoice.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

@@ -7,7 +7,7 @@ public sealed class ExcelExportService
 {
     private static readonly string[] Headers =
     [
-        "序号", "文件名", "文件路径", "发票代码", "发票号码", "开票日期", "购买方名称", "购买方税号",
+        "序号", "文件名", "文件路径", "PDF页码", "发票代码", "发票号码", "开票日期", "购买方名称", "购买方税号",
         "销售方名称", "销售方税号", "未税金额", "税额", "价税合计", "OCR置信度", "原始识别文字"
     ];
 
@@ -21,7 +21,7 @@ public sealed class ExcelExportService
         {
             var values = new object[]
             {
-                row - 1, record.FileName, record.FilePath, record.InvoiceCode, record.InvoiceNumber,
+                row - 1, record.FileName, record.FilePath, record.PdfPageNumber?.ToString() ?? string.Empty, record.InvoiceCode, record.InvoiceNumber,
                 record.InvoiceDate, record.BuyerName, record.BuyerTaxId, record.SellerName, record.SellerTaxId,
                 record.AmountWithoutTax, record.TaxAmount, record.TotalAmount, record.Confidence, record.RawText
             };
@@ -35,10 +35,10 @@ public sealed class ExcelExportService
         header.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
         sheet.SheetView.FreezeRows(1);
         sheet.RangeUsed()!.SetAutoFilter();
-        sheet.Columns(1, 14).AdjustToContents(8, 48);
-        sheet.Column(15).Width = 70;
-        sheet.Column(15).Style.Alignment.WrapText = true;
-        sheet.Column(14).Style.NumberFormat.Format = "0.0%";
+        sheet.Columns(1, 15).AdjustToContents(8, 48);
+        sheet.Column(16).Width = 70;
+        sheet.Column(16).Style.Alignment.WrapText = true;
+        sheet.Column(15).Style.NumberFormat.Format = "0.0%";
         sheet.Rows().Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
 
         var info = workbook.Worksheets.Add("导出说明");

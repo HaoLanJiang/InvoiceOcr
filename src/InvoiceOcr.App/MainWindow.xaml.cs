@@ -10,10 +10,6 @@ namespace InvoiceOcr.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"
-    };
     private readonly OcrService _ocrService = new();
     private readonly ExcelExportService _excelExportService = new();
     private CancellationTokenSource? _recognitionCancellation;
@@ -30,32 +26,47 @@ public partial class MainWindow : Window
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择发票图片所在文件夹", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = "选择发票图片或 PDF 所在文件夹", Multiselect = false };
         if (dialog.ShowDialog(this) != true) return;
         FolderPathTextBox.Text = dialog.FolderName;
-        LoadImages(dialog.FolderName);
+        LoadDocuments(dialog.FolderName);
     }
 
-    private void LoadImages(string folderPath)
+    private void LoadDocuments(string folderPath)
     {
         Records.Clear();
         var searchOption = IncludeSubfoldersCheckBox.IsChecked == true ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
         try
         {
             foreach (var path in Directory.EnumerateFiles(folderPath, "*.*", searchOption)
-                         .Where(path => SupportedExtensions.Contains(Path.GetExtension(path)))
+                         .Where(DocumentFormatService.IsSupported)
                          .OrderBy(path => path, StringComparer.CurrentCultureIgnoreCase))
             {
-                Records.Add(new InvoiceRecord(path));
+                try
+                {
+                if (DocumentFormatService.GetFormat(path) == SupportedDocumentFormat.Pdf)
+                    {
+                        var pageCount = PdfRenderService.GetPageCount(path);
+                        for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) Records.Add(new InvoiceRecord(path, pageIndex));
+                    }
+                    else
+                    {
+                        Records.Add(new InvoiceRecord(path));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Records.Add(new InvoiceRecord(path) { Status = InvoiceRecognitionStatus.Failed, ErrorMessage = ex.Message });
+                }
             }
         }
         catch (UnauthorizedAccessException ex)
         {
             MessageBox.Show($"部分目录无法访问：{ex.Message}", "读取提示", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-        ImageCountTextBlock.Text = $"{Records.Count} 张";
+        DocumentCountTextBlock.Text = $"{Records.Count} 个";
         RefreshCommandState();
-        StatusTextBlock.Text = Records.Count == 0 ? "未找到支持的图片" : $"已载入 {Records.Count} 张图片";
+        StatusTextBlock.Text = Records.Count == 0 ? "未找到支持的图片或 PDF" : $"已载入 {Records.Count} 个文件";
         InvoiceGrid.SelectedIndex = Records.Count > 0 ? 0 : -1;
     }
 
@@ -73,14 +84,20 @@ public partial class MainWindow : Window
         DetailsPanel.DataContext = record;
         DetailsPanel.IsEnabled = true;
         RefreshCommandState();
-        ShowPreview(record.FilePath);
+        ShowPreview(record);
     }
 
-    private void ShowPreview(string path)
+    private void ShowPreview(InvoiceRecord record)
     {
         try
         {
-            using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            if (DocumentFormatService.GetFormat(record.FilePath) == SupportedDocumentFormat.Pdf)
+            {
+                PreviewImage.Source = PdfRenderService.RenderPreview(record.FilePath, record.PdfPageIndex ?? 0);
+                PreviewPlaceholder.Visibility = Visibility.Collapsed;
+                return;
+            }
+            using var stream = File.Open(record.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
@@ -122,7 +139,7 @@ public partial class MainWindow : Window
                 StatusTextBlock.Text = $"正在识别 {index + 1}/{records.Count}：{record.FileName}";
                 try
                 {
-                    var result = await Task.Run(() => _ocrService.Recognize(record.FilePath, _recognitionCancellation.Token), _recognitionCancellation.Token);
+                    var result = await Task.Run(() => _ocrService.Recognize(record.FilePath, record.PdfPageIndex, _recognitionCancellation.Token), _recognitionCancellation.Token);
                     record.Apply(result);
                     record.Status = InvoiceRecognitionStatus.Completed;
                 }
@@ -139,7 +156,7 @@ public partial class MainWindow : Window
                 ProgressBar.Value = index + 1;
             }
             var successCount = records.Count(item => item.Status == InvoiceRecognitionStatus.Completed);
-            StatusTextBlock.Text = $"识别完成：成功 {successCount} 张，失败 {records.Count - successCount} 张";
+            StatusTextBlock.Text = $"识别完成：成功 {successCount} 个，失败 {records.Count - successCount} 个";
         }
         catch (OperationCanceledException)
         {
@@ -176,7 +193,7 @@ public partial class MainWindow : Window
         var completed = Records.Where(item => item.Status == InvoiceRecognitionStatus.Completed).ToList();
         if (completed.Count == 0)
         {
-            MessageBox.Show("请先完成至少一张图片的识别。", "导出提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("请先完成至少一个图片或 PDF 的识别。", "导出提示", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var dialog = new SaveFileDialog

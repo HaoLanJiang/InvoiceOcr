@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace InvoiceOcr.App.Models;
 
-public sealed class InvoiceRecord(string filePath) : INotifyPropertyChanged
+public sealed class InvoiceRecord(string filePath, int? pdfPageIndex = null) : INotifyPropertyChanged
 {
     private InvoiceRecognitionStatus _status = InvoiceRecognitionStatus.Pending;
     private float _confidence;
@@ -21,7 +21,11 @@ public sealed class InvoiceRecord(string filePath) : INotifyPropertyChanged
     private string _rawText = string.Empty;
 
     public string FilePath { get; } = filePath;
-    public string FileName { get; } = Path.GetFileName(filePath);
+    public int? PdfPageIndex { get; } = pdfPageIndex;
+    public int? PdfPageNumber => PdfPageIndex + 1;
+    public string FileName { get; } = pdfPageIndex is int index
+        ? $"{Path.GetFileName(filePath)}（第 {index + 1} 页）"
+        : Path.GetFileName(filePath);
     public string ErrorMessage { get; set; } = string.Empty;
     public InvoiceRecognitionStatus Status
     {

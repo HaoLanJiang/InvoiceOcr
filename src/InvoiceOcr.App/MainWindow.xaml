@@ -14,7 +14,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left">
                     <TextBlock Text="离线发票识别助手" Foreground="White" FontSize="23" FontWeight="SemiBold" />
-                    <TextBlock Text="图片识别与 Excel 导出全程在本机完成" Foreground="#B8C2D9" Margin="0,4,0,0" />
+                    <TextBlock Text="图片 / PDF 识别与 Excel 导出全程在本机完成" Foreground="#B8C2D9" Margin="0,4,0,0" />
                 </StackPanel>
                 <Border DockPanel.Dock="Right" Background="#173F76" CornerRadius="14" Padding="12,5" VerticalAlignment="Center">
                     <TextBlock Text="OFFLINE · 本地处理" Foreground="#CDE4FF" FontWeight="SemiBold" />
@@ -30,7 +30,7 @@
                 <DockPanel Grid.Column="0" LastChildFill="True">
                     <Button x:Name="BrowseButton" Content="选择文件夹" Click="BrowseButton_Click" Style="{StaticResource PrimaryButton}" />
                     <CheckBox x:Name="IncludeSubfoldersCheckBox" Content="包含子文件夹" VerticalAlignment="Center" Margin="6,0,14,0" IsChecked="True" />
-                    <TextBox x:Name="FolderPathTextBox" IsReadOnly="True" ToolTip="请选择包含发票图片的文件夹" />
+                    <TextBox x:Name="FolderPathTextBox" IsReadOnly="True" ToolTip="请选择包含发票图片或 PDF 的文件夹" />
                 </DockPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="18,0,0,0">
                     <Button x:Name="RecognizeSelectedButton" Content="识别选中" Click="RecognizeSelectedButton_Click" IsEnabled="False" />
@@ -52,8 +52,8 @@
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <DockPanel Margin="15,13">
-                        <TextBlock Text="图片列表" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                        <TextBlock x:Name="ImageCountTextBlock" Text="0 张" HorizontalAlignment="Right" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="图片 / PDF 列表" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock x:Name="DocumentCountTextBlock" Text="0 个" HorizontalAlignment="Right" Foreground="{StaticResource MutedBrush}" />
                     </DockPanel>
                     <DataGrid x:Name="InvoiceGrid" Grid.Row="1" ItemsSource="{Binding Records}" AutoGenerateColumns="False"
                               SelectionChanged="InvoiceGrid_SelectionChanged" BorderThickness="0" GridLinesVisibility="Horizontal"
@@ -70,7 +70,7 @@
             <Border Grid.Column="2" Background="#202733" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="7">
                 <Grid>
                     <Image x:Name="PreviewImage" Stretch="Uniform" Margin="14" />
-                    <TextBlock x:Name="PreviewPlaceholder" Text="选择左侧图片以预览" Foreground="#B8C2D9" FontSize="16"
+                    <TextBlock x:Name="PreviewPlaceholder" Text="选择左侧图片或 PDF 以预览" Foreground="#B8C2D9" FontSize="16"
                                HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" />
                 </Grid>
             </Border>
@@ -110,7 +110,7 @@
         <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,10">
             <DockPanel>
                 <ProgressBar x:Name="ProgressBar" DockPanel.Dock="Right" Width="220" Height="8" Minimum="0" Maximum="100" Visibility="Collapsed" />
-                <TextBlock x:Name="StatusTextBlock" Text="请选择发票图片文件夹" Foreground="{StaticResource MutedBrush}" />
+                <TextBlock x:Name="StatusTextBlock" Text="请选择发票图片或 PDF 文件夹" Foreground="{StaticResource MutedBrush}" />
             </DockPanel>
         </Border>
     </Grid>

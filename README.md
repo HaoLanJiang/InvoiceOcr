@@ -1,11 +1,12 @@
 # 离线发票识别助手
 
-基于 .NET 9 WPF 的本地桌面工具：选择文件夹后批量读取发票图片，使用 Tesseract OCR 提取文字与常用发票字段，人工校对后导出 Excel。
+基于 .NET 9 WPF 的本地桌面工具：选择文件夹后批量读取发票图片或 PDF，使用 Tesseract OCR 提取文字与常用发票字段，人工校对后导出 Excel。
 
 ## 功能
 
 - 选择文件夹并可递归扫描子文件夹
-- 支持 JPG、JPEG、PNG、BMP、TIF、TIFF
+- 支持 PDF、JPG、JPEG、PNG、BMP、TIF、TIFF
+- 多页 PDF 会逐页离线渲染、预览与识别，每页生成一条可校对、可导出的记录
 - 图片预览、单张识别、批量识别与任务取消
 - 提取发票代码、号码、日期、购销双方、税号和金额
 - 识别结果与原始文字均可校对
@@ -16,6 +17,7 @@
 
 - [.NET / WPF](https://github.com/dotnet/wpf)（MIT）
 - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)（Apache-2.0）
+- [Docnet.Core / PDFium](https://github.com/GowenGit/docnet)（MIT / BSD-3-Clause）
 - [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)（Apache-2.0）
 - [ClosedXML](https://github.com/ClosedXML/ClosedXML)（MIT）
 

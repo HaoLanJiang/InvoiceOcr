@@ -8,15 +8,35 @@ public sealed class OcrService : IDisposable
 {
     private readonly Lazy<TesseractEngine> _engine = new(CreateEngine, LazyThreadSafetyMode.ExecutionAndPublication);
 
-    public OcrResult Recognize(string imagePath, CancellationToken cancellationToken)
+    public OcrResult Recognize(string documentPath, int? pdfPageIndex, CancellationToken cancellationToken)
+    {
+        if (DocumentFormatService.GetFormat(documentPath) == SupportedDocumentFormat.Pdf)
+        {
+            if (pdfPageIndex is null) throw new ArgumentException("识别 PDF 时必须指定页码。", nameof(pdfPageIndex));
+            return RecognizePdfPage(documentPath, pdfPageIndex.Value, cancellationToken);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        using var image = Pix.LoadFromFile(documentPath);
+        var pageResult = RecognizePage(image, cancellationToken);
+        return InvoiceTextParser.Parse(pageResult.Text, pageResult.Confidence);
+    }
+
+    private OcrResult RecognizePdfPage(string pdfPath, int pageIndex, CancellationToken cancellationToken)
+    {
+        var pageImage = PdfRenderService.RenderPage(pdfPath, pageIndex, cancellationToken);
+        using var image = Pix.LoadFromMemory(PdfRenderService.EncodePng(pageImage));
+        var pageResult = RecognizePage(image, cancellationToken);
+        return InvoiceTextParser.Parse($"--- PDF 页 {pageIndex + 1} ---\n{pageResult.Text}", pageResult.Confidence);
+    }
+
+    private (string Text, float Confidence) RecognizePage(Pix image, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        using var image = Pix.LoadFromFile(imagePath);
-        cancellationToken.ThrowIfCancellationRequested();
         using var page = _engine.Value.Process(image, PageSegMode.Auto);
-        var text = page.GetText() ?? string.Empty;
+        var result = (page.GetText() ?? string.Empty, page.GetMeanConfidence());
         cancellationToken.ThrowIfCancellationRequested();
-        return InvoiceTextParser.Parse(text, page.GetMeanConfidence());
+        return result;
     }
 
     private static TesseractEngine CreateEngine()
