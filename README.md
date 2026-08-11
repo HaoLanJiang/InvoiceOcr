@@ -6,9 +6,10 @@
 
 - 选择文件夹并可递归扫描子文件夹
 - 支持 PDF、JPG、JPEG、PNG、BMP、TIF、TIFF
-- 多页 PDF 会逐页离线渲染、预览与识别，每页生成一条可校对、可导出的记录
+- 多页 PDF 会逐页离线预览与识别；优先读取 PDF 自带文本及坐标，扫描件自动回退到页面 OCR
 - 图片预览、单张识别、批量识别与任务取消
-- 按电子发票版式提取票种、号码、日期、购销双方、项目明细、税率、金额、备注和开票人
+- 按电子发票版式及坐标区域提取票种、号码、日期、购销双方、项目明细、税率、金额、备注和开票人
+- 图片发票会对小字号备注区域单独裁剪、放大并做第二次 OCR
 - 识别结果与原始文字均可校对
 - 导出带筛选、冻结表头和格式的 `.xlsx` 文件
 - OCR 和 Excel 导出全程离线，不调用网络 API
@@ -18,6 +19,7 @@
 - [.NET / WPF](https://github.com/dotnet/wpf)（MIT）
 - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)（Apache-2.0）
 - [Docnet.Core / PDFium](https://github.com/GowenGit/docnet)（MIT / BSD-3-Clause）
+- [PdfPig](https://github.com/UglyToad/PdfPig)（Apache-2.0）
 - [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)（Apache-2.0）
 - [ClosedXML](https://github.com/ClosedXML/ClosedXML)（MIT）
 

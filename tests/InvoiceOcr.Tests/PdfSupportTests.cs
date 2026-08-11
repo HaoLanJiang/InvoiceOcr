@@ -34,6 +34,16 @@ public sealed class PdfSupportTests
     }
 
     [Fact]
+    public void ExtractTextLayer_TextPdf_ReturnsPositionedOfflineText()
+    {
+        var page = PdfTextLayerService.Extract(SamplePdfPath, 0);
+
+        Assert.True(page.IsUsable);
+        Assert.Contains("87654321", page.FullText);
+        Assert.True(page.WordCount >= 10);
+    }
+
+    [Fact]
     public void Recognize_TwoPagePdf_KeepsPagesAsSeparateResults()
     {
         using var service = new OcrService();
