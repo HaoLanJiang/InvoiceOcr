@@ -35,6 +35,16 @@ public static class PdfRenderService
         return bitmap;
     }
 
+    public static BitmapSource RenderForPrint(string pdfPath, int pageIndex)
+    {
+        using var document = DocLib.Instance.GetDocReader(pdfPath, OcrDimensions);
+        ValidatePageIndex(document, pageIndex);
+        var page = RenderPage(document, pageIndex);
+        var bitmap = CreateBitmapSource(page, 300);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
     public static byte[] EncodePng(PdfPageImage page)
     {
         var bitmap = CreateBitmapSource(page, 300);

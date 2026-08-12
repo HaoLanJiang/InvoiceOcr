@@ -122,6 +122,20 @@ public partial class MainWindow : Window
 
     private async void RecognizeAllButton_Click(object sender, RoutedEventArgs e) => await RecognizeAsync(Records.ToList());
 
+    private void PrintAllButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (Records.Count == 0) return;
+        try
+        {
+            if (!BatchPrintService.ShowPrintDialogAndPrint(this, Records.ToList())) return;
+            StatusTextBlock.Text = $"已提交 {Records.Count} 页发票到打印机";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"打印失败：{ex.Message}", "打印错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private async Task RecognizeAsync(IReadOnlyList<InvoiceRecord> records)
     {
         if (records.Count == 0 || _recognitionCancellation is not null) return;
@@ -182,6 +196,7 @@ public partial class MainWindow : Window
     {
         BrowseButton.IsEnabled = !_isBusy;
         RecognizeAllButton.IsEnabled = !_isBusy && Records.Count > 0;
+        PrintAllButton.IsEnabled = !_isBusy && Records.Count > 0;
         RecognizeSelectedButton.IsEnabled = !_isBusy && InvoiceGrid.SelectedItem is not null;
         ExportButton.IsEnabled = !_isBusy && Records.Any(item => item.Status == InvoiceRecognitionStatus.Completed);
     }
