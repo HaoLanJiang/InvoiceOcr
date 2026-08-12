@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Media.Imaging;
 using InvoiceOcr.App.Models;
 using InvoiceOcr.App.Services;
 using Microsoft.Win32;
@@ -97,14 +96,7 @@ public partial class MainWindow : Window
                 PreviewPlaceholder.Visibility = Visibility.Collapsed;
                 return;
             }
-            using var stream = File.Open(record.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            PreviewImage.Source = bitmap;
+            PreviewImage.Source = ImageLoadService.LoadBitmap(record.FilePath);
             PreviewPlaceholder.Visibility = Visibility.Collapsed;
         }
         catch (Exception ex)

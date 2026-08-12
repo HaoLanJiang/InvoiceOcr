@@ -26,21 +26,17 @@ public static class PdfRenderService
     }
 
     public static BitmapSource RenderPreview(string pdfPath, int pageIndex)
-    {
-        using var document = DocLib.Instance.GetDocReader(pdfPath, PreviewDimensions);
-        ValidatePageIndex(document, pageIndex);
-        var page = RenderPage(document, pageIndex);
-        var bitmap = CreateBitmapSource(page, 96);
-        bitmap.Freeze();
-        return bitmap;
-    }
+        => RenderBitmap(pdfPath, pageIndex, PreviewDimensions, 96);
 
     public static BitmapSource RenderForPrint(string pdfPath, int pageIndex)
+        => RenderBitmap(pdfPath, pageIndex, OcrDimensions, 300);
+
+    private static BitmapSource RenderBitmap(string pdfPath, int pageIndex, PageDimensions dimensions, double dpi)
     {
-        using var document = DocLib.Instance.GetDocReader(pdfPath, OcrDimensions);
+        using var document = DocLib.Instance.GetDocReader(pdfPath, dimensions);
         ValidatePageIndex(document, pageIndex);
         var page = RenderPage(document, pageIndex);
-        var bitmap = CreateBitmapSource(page, 300);
+        var bitmap = CreateBitmapSource(page, dpi);
         bitmap.Freeze();
         return bitmap;
     }
