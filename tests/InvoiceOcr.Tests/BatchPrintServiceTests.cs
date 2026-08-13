@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Xps.Packaging;
 using InvoiceOcr.App.Models;
 using InvoiceOcr.App.Services;
 
@@ -23,9 +25,25 @@ public sealed class BatchPrintServiceTests
 
             Assert.True(paginator.IsPageCountValid);
             Assert.Equal(2, paginator.PageCount);
-            Assert.NotSame(System.Windows.Documents.DocumentPage.Missing, paginator.GetPage(0));
+            var firstPage = paginator.GetPage(0);
+            Assert.NotSame(System.Windows.Documents.DocumentPage.Missing, firstPage);
+            Assert.IsNotType<FixedPage>(firstPage.Visual);
             Assert.NotSame(System.Windows.Documents.DocumentPage.Missing, paginator.GetPage(1));
             Assert.Same(System.Windows.Documents.DocumentPage.Missing, paginator.GetPage(2));
+
+            var xpsPath = Path.Combine(Path.GetTempPath(), $"invoice-print-{Guid.NewGuid():N}.xps");
+            try
+            {
+                using (var xps = new XpsDocument(xpsPath, FileAccess.ReadWrite))
+                {
+                    XpsDocument.CreateXpsDocumentWriter(xps).Write(paginator);
+                }
+                Assert.True(new FileInfo(xpsPath).Length > 0);
+            }
+            finally
+            {
+                File.Delete(xpsPath);
+            }
         });
     }
 

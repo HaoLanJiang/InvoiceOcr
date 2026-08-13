@@ -45,22 +45,23 @@ public static class BatchPrintService
 
             var contentWidth = Math.Max(1, PageSize.Width - PageMargin * 2);
             var contentHeight = Math.Max(1, PageSize.Height - PageMargin * 2);
-            var image = new Image
-            {
-                Source = LoadPage(records[pageNumber]),
-                Width = contentWidth,
-                Height = contentHeight,
-                Stretch = Stretch.Uniform
-            };
-            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            var bitmap = LoadPage(records[pageNumber]);
+            var scale = Math.Min(contentWidth / bitmap.PixelWidth, contentHeight / bitmap.PixelHeight);
+            var imageWidth = bitmap.PixelWidth * scale;
+            var imageHeight = bitmap.PixelHeight * scale;
+            var imageBounds = new Rect(
+                (PageSize.Width - imageWidth) / 2,
+                (PageSize.Height - imageHeight) / 2,
+                imageWidth,
+                imageHeight);
 
-            var page = new FixedPage { Width = PageSize.Width, Height = PageSize.Height };
-            FixedPage.SetLeft(image, PageMargin);
-            FixedPage.SetTop(image, PageMargin);
-            page.Children.Add(image);
-            page.Measure(PageSize);
-            page.Arrange(new Rect(PageSize));
-            page.UpdateLayout();
+            var page = new DrawingVisual();
+            RenderOptions.SetBitmapScalingMode(page, BitmapScalingMode.HighQuality);
+            using (var drawing = page.RenderOpen())
+            {
+                drawing.DrawRectangle(Brushes.White, null, new Rect(PageSize));
+                drawing.DrawImage(bitmap, imageBounds);
+            }
 
             var contentBox = new Rect(PageMargin, PageMargin, contentWidth, contentHeight);
             return new DocumentPage(page, PageSize, contentBox, contentBox);
