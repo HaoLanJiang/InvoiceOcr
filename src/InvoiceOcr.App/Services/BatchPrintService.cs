@@ -45,7 +45,7 @@ public static class BatchPrintService
 
             var contentWidth = Math.Max(1, PageSize.Width - PageMargin * 2);
             var contentHeight = Math.Max(1, PageSize.Height - PageMargin * 2);
-            var bitmap = LoadPage(records[pageNumber]);
+            var bitmap = LoadPageBitmap(records[pageNumber]);
             var scale = Math.Min(contentWidth / bitmap.PixelWidth, contentHeight / bitmap.PixelHeight);
             var imageWidth = bitmap.PixelWidth * scale;
             var imageHeight = bitmap.PixelHeight * scale;
@@ -67,12 +67,14 @@ public static class BatchPrintService
             return new DocumentPage(page, PageSize, contentBox, contentBox);
         }
 
-        private static BitmapSource LoadPage(InvoiceRecord record)
-        {
-            if (DocumentFormatService.GetFormat(record.FilePath) == SupportedDocumentFormat.Pdf)
-                return PdfRenderService.RenderForPrint(record.FilePath, record.PdfPageIndex ?? 0);
+    }
 
-            return ImageLoadService.LoadBitmap(record.FilePath);
-        }
+    internal static BitmapSource LoadPageBitmap(InvoiceRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        if (DocumentFormatService.GetFormat(record.FilePath) == SupportedDocumentFormat.Pdf)
+            return PdfRenderService.RenderForPrint(record.FilePath, record.PdfPageIndex ?? 0);
+
+        return ImageLoadService.LoadBitmap(record.FilePath);
     }
 }

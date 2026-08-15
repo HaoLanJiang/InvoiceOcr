@@ -119,7 +119,8 @@ public partial class MainWindow : Window
         if (Records.Count == 0) return;
         try
         {
-            if (!BatchPrintService.ShowPrintDialogAndPrint(this, Records.ToList())) return;
+            var previewWindow = new PrintPreviewWindow(Records.ToList()) { Owner = this };
+            if (previewWindow.ShowDialog() != true) return;
             StatusTextBlock.Text = $"已提交 {Records.Count} 页发票到打印机";
         }
         catch (Exception ex)
